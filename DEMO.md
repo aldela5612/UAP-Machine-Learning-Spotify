@@ -1,36 +1,65 @@
-# Demo praktikum · NadaScope
+# Panduan demo UAP NadaScope
 
-**Pembukaan (20 detik)**
+[Demo publik](https://nadascope-audio-209.burblingfjord256.chatgpt.site) · [Repositori](https://github.com/aldela5612/UAP-Machine-Learning-Spotify) · [Hasil eksperimen](analysis/results.json)
 
-“Saya membuat NadaScope untuk menjawab dua pertanyaan. Dari karakteristik audio, genre apa yang paling mungkin? Lalu, lagu lain mana yang punya karakter serupa? Sistem berjalan di browser dan menggunakan metadata Spotify dari Hugging Face.”
+Untuk cadangan luring, ekstrak seluruh proyek dan buka `dist/index.html`. Semua model sudah dilatih. Siapkan tab Studio dan [grafik validasi](analysis/validasi.png).
 
-**Studio (1 menit)**
+## Alur presentasi sekitar empat menit
 
-Cari Glimpse of Us oleh Joji. Tunjukkan genre katalog dan tiga skor tertinggi. Prediksi berbeda dari katalog tetap perlu ditunjukkan. Coba juga As It Was oleh Harry Styles. Product MLP memprediksi Latin walau label katalog Pop. Ini contoh nyata keterbatasan klasifikasi. Ubah energi sambil menjaga 12 fitur lain. Lihat perubahan skor dan enam rekomendasi. Tekan Atur ulang, buka sensitivitas, lalu bandingkan model pada lagu yang sama.
+### 1. Masalah dan data · 35 detik
 
-**Rekomendasi (35 detik)**
+“Saya membuat NadaScope untuk memprediksi kelompok genre dari karakter audio dan merekomendasikan lagu yang mirip. Sumbernya Spotify Tracks Dataset di Hugging Face. Dari 114.000 baris, saya memperoleh 62.685 lagu setelah menyaring label, mengeluarkan konflik antarkelompok, serta menghapus ID dan profil audio yang berulang. Ada 13 fitur, antara lain energi, tempo dan tingkat akustik. Judul dan artis hanya untuk pencarian dan tampilan.”
 
-Pilih satu keluarga genre, amati perubahan kandidat, klik kartu untuk menjadikannya acuan baru. Simpan satu lagu dan buka Tersimpan. Jarak kecil menandakan kedekatan karakter audio. Nilai itu tidak mewakili peluang pendengar menyukai lagu.
+### 2. Prediksi langsung · 60 detik
 
-**Evaluasi (45 detik)**
+Cari **Glimpse of Us** oleh **Joji**. Pilih **Bandingkan 3 model pada lagu ini**.
 
-“Data bersih berisi 62.685 lagu dan 13 masukan. Model dasar meneruskan fitur lapis kedua, residual menjumlahkannya dengan lapis pertama, dan Product memakai perkalian antarlapis. Macro F1 memberi bobot yang sama pada setiap keluarga. Product MLP dipilih pada validasi, lalu diuji pada 9.403 lagu dengan akurasi 52,43%. Model biasa mendapat 52,62% pada uji, tetapi saya tidak memilih ulang berdasarkan hasil itu.”
+“Ketiga model menempatkan Pop di urutan pertama. MLP memberi skor 37,58%, TabNet 40,56%, dan FT-Transformer 39,92%. Ini skor untuk satu lagu. Akurasi harus dihitung dari banyak lagu yang labelnya diketahui.”
 
-**Membaca grafik (30 detik)**
+Klik baris TabNet. Geser **Energi** sampai 1,00 dan biarkan 12 fitur lain tetap. Pada versi ini, TabNet masih memilih Pop, sedangkan MLP dan FT-Transformer memilih Klasik / Instrumental. Kombinasi simulasi ini dapat terasa tidak alami. Klik **Atur ulang** dan kembalikan pilihan ke FT-Transformer.
 
-Tunjukkan [grafik validasi](analysis/validasi.png). “Titik merah menunjukkan F1 makro tertinggi Product MLP pada epoch ke-35. Skor ketiga model berdekatan. Saya memakai F1 makro karena jumlah lagu tiap genre berbeda dan saya ingin setiap genre memiliki bobot yang sama dalam penilaian.”
+“Pada bagian pengaruh fitur, saya mengganti satu nilai dengan median data latih dan mengukur perubahan skor. Ini menjelaskan seberapa peka model terhadap perubahan itu. Hasilnya tidak membuktikan hubungan sebab akibat.”
 
-Lanjutkan ke [matriks kesalahan](analysis/matriks.png). “Saya baca baris keenam, yaitu Jazz / Soul. Sebanyak 140 lagu dikenali dengan benar, sedangkan 99 lagu diprediksi sebagai Pop. Dari sini terlihat jenis kesalahan yang tidak bisa diketahui hanya dari angka akurasi.”
+### 3. Rekomendasi · 30 detik
 
-## Pertanyaan latihan
+“Untuk rekomendasi saya mencari lagu dengan jarak terkecil pada 13 fitur yang sudah distandardisasi. Saya membatasi satu hasil per artis utama agar rekomendasi lebih bervariasi.”
 
-- **Mengapa bukan 114 kelas?** Sejumlah label menunjukkan negara atau suasana. Ada pula lagu dengan beberapa label. Saya menetapkan sembilan keluarga secara manual, menyisihkan konflik, dan mengakui bahwa hasilnya berlaku pada definisi ini saja.
-- **Bagaimana mencegah kebocoran?** ID dan vektor identik dipisahkan lewat deduplikasi sebelum split. Standardisasi dan bobot kelas memakai train. Judul, artis, popularitas dan label tidak masuk jaringan.
-- **Apakah rekomendasi menggunakan deep learning?** Klasifikasinya menggunakan tiga jaringan saraf. Rekomendasi memakai jarak fitur audio. Keduanya menggunakan profil yang sama sehingga kesalahan prediksi tidak mengunci kandidat.
-- **Mengapa akurasi sedang?** Sebagian genre saling beririsan pada fitur numerik. Audio mentah, lirik dan konteks budaya tidak tersedia sebagai masukan. Jangan mengklaim kesalahan pasti disebabkan oleh satu faktor.
-- **Bagaimana web bekerja?** Python melatih model. JavaScript memuat bobot dan menjalankan perhitungan yang sama di browser. Tidak perlu server inferensi, login Spotify atau instalasi Python untuk demo.
-- **Apa batasannya?** Katalog tidak diperbarui langsung. Tidak ada uji kepuasan pendengar. Belum ada pengujian lintas artis dan beberapa random seed.
+Pilih filter Pop, buka satu rekomendasi, lalu simpan dan tampilkan halaman **Tersimpan**. Mengganti model saja akan mengubah prediksi, sedangkan rekomendasi memakai profil audio yang sama.
 
-## Peta rubrik
+### 4. Evaluasi model · 75 detik
 
-Halaman 4–6 modul meminta sumber data, dua model atau lebih, analisis, antarmuka, deployment, README, serta link GitHub dan demo. Halaman 7 memberi total 40 poin untuk penjelasan hasil serta tanya jawab. Siapkan tautan yang bisa dibuka asisten, masukkan keduanya ke spreadsheet kelas dan bawa salinan lokal untuk demo.
+Buka **Evaluasi model**.
+
+“Saya melatih tiga arsitektur dari awal. MLP menggabungkan semua fitur melalui dua lapisan tersembunyi. TabNet memilih fitur secara bertahap. FT-Transformer mengubah setiap angka menjadi representasi yang disebut token, lalu mempelajari hubungan antarfitur. Data dibagi 70% latih, 15% validasi, dan 15% uji. Saya memilih FT-Transformer melalui F1 makro validasi tertinggi, 50,19%. F1 makro memberi bobot sama kepada sembilan genre.”
+
+“MLP memperoleh akurasi uji tertinggi 54,30%. FT-Transformer memperoleh 54,29%. Selisihnya hanya satu lagu dari 9.403. Saya mempertahankan keputusan berdasarkan validasi. Saat tiga pilihan ditampilkan, genre acuan masuk tiga besar pada 82,35% lagu uji FT-Transformer.”
+
+Pilih FT-Transformer pada **Telusuri hasil uji**. Pada matriks, klik baris Jazz / Soul dan kolom Pop.
+
+“Dari 589 lagu Jazz / Soul, sebanyak 119 dikenali dengan benar dan 129 diprediksi sebagai Pop. Kesalahan ini menarik karena angka akurasi keseluruhan tidak memperlihatkan pasangan genre yang sering tertukar.”
+
+### 5. Penutup · 20 detik
+
+“Proyek ini bekerja langsung di browser. Batasannya ialah cakupan sembilan kelompok genre dan belum adanya pengujian kepuasan pengguna. Untuk pengembangan berikutnya, saya ingin memisahkan artis antarbagian data dan meminta pendengar menilai rekomendasi.”
+
+## Pertanyaan yang mungkin muncul
+
+| Pertanyaan | Jawaban ringkas |
+|---|---|
+| Mengapa hanya sembilan genre? | Label awal mencakup gaya musik, suasana dan wilayah. Sebanyak 96 label dipetakan manual ke sembilan kelompok. Delapan belas label lainnya berada di luar cakupan. |
+| Bagaimana menangani ketidakseimbangan data? | Elektronik memiliki 16.552 lagu, Hip-hop / Reggae 3.128. Kesalahan pada kelas langka diberi bobot lebih besar saat pelatihan. Bobot dihitung dari data latih saja. |
+| Apa yang dioptimalkan? | Dua laju belajar MLP dibandingkan. Nilai 0,003 memberi F1 validasi 49,64% dan 0,001 memberi 48,22%. Setiap jaringan menyimpan epoch dengan F1 validasi terbaik. |
+| Kenapa epoch berbeda? | Batas epoch dan kecepatan belajar berbeda. Epoch terbaik MLP 41, TabNet 43, FT-Transformer 31. Jumlah epoch yang dijalankan masing-masing 50, 52, dan 32. |
+| Mana yang terbaik? | FT-Transformer dipilih di validasi dan unggul pada Top-3 uji. MLP unggul tipis pada akurasi dan F1 makro uji. TabNet memiliki F1 tertinggi di antara ketiga model untuk Jazz / Soul. |
+| Contoh prediksi salah? | Cari As It Was oleh Harry Styles. Label katalog Pop, prediksi pertama FT-Transformer Latin dengan skor 28,65%. Ini contoh Studio, bukan bukti independen untuk data uji. |
+| Apakah ini memakai transfer learning? | Seluruh parameter jaringan dipelajari dari awal menggunakan PyTorch. Bobot akhir digunakan untuk inferensi di JavaScript. |
+| Apakah memakai Streamlit? | Antarmuka memakai HTML, CSS dan JavaScript. Python digunakan untuk melatih, mengevaluasi dan mengekspor model. |
+| Mengapa akurasi sekitar 54%? | Fitur angka dapat mirip pada beberapa kelompok. Label luas, lirik dan konteks budaya juga berpengaruh pada cara manusia mengelompokkan lagu. Perlu eksperimen tambahan untuk menguji penyebabnya. |
+| Bagaimana mengecek hasil web? | Jalankan `node analysis/check.cjs` untuk contoh prediksi. Perintah dengan `--full` memeriksa matriks dan Top-3 pada 9.403 lagu untuk setiap model. Lihat README untuk prasyarat. |
+
+## Lokasi kode untuk ditunjukkan
+
+- `analysis/train.py` memuat pembersihan data di `dataset()`, arsitektur di `build()` dan `FTTransformer`, pelatihan di `train()`, serta pemilihan model dan evaluasi di `export()`.
+- `dist/engine.js` menghitung prediksi dengan `predict()` dan rekomendasi dengan `nearest()`.
+- `dist/app.js` menghubungkan kontrol Studio, perbandingan model dan matriks kesalahan.
+- `analysis/results.json` memuat metrik tiap kelas. Kolom dan baris matriks mengikuti urutan `groups`.

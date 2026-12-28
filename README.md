@@ -4,9 +4,15 @@
 
 [Demo web](https://nadascope-audio-209.burblingfjord256.chatgpt.site) · [Repositori GitHub](https://github.com/aldela5612/UAP-Machine-Learning-Spotify) · [Panduan demo](DEMO.md)
 
-Pendengar sering ingin menemukan lagu dengan karakter tertentu meski tidak tahu nama genrenya. NadaScope memperkirakan keluarga genre dari fitur audio dan mencari enam tetangga audio terdekat. Pengguna bisa membandingkan tiga model, menggeser satu fitur dan mengamati perubahannya. Katalog bersifat statis. Sampul merupakan ilustrasi dan tautan lagu membuka Spotify. Aplikasi tidak memuat rekaman audio atau memerlukan kunci API.
+Pendengar sering ingin menemukan lagu dengan karakter tertentu meski tidak tahu nama genrenya. NadaScope memprediksi satu dari sembilan keluarga genre dari 13 fitur audio dan merekomendasikan enam lagu dengan karakter paling mirip. Pengguna bisa membandingkan tiga model, menggeser satu fitur dan mengamati perubahannya. Katalog bersifat statis. Sampul merupakan ilustrasi dan tautan lagu membuka Spotify. Aplikasi tidak memuat rekaman audio atau memerlukan kunci API.
 
 ![Tampilan Studio NadaScope](analysis/studio.png)
+
+## Mencoba NadaScope
+
+1. Di **Studio**, cari *Glimpse of Us* oleh Joji. Pilih **Bandingkan 3 model pada lagu ini**. Klik baris model untuk melihat tiga prediksi dan uji sensitivitasnya.
+2. Geser energi, amati hasil dan tekan **Atur ulang**. Pilih filter genre atau simpan satu rekomendasi.
+3. Di **Evaluasi model**, pilih model dalam **Telusuri hasil uji**. Klik sebuah sel pada matriks untuk membaca jumlah lagu dan persentasenya terhadap genre acuan.
 
 ## Menjalankan aplikasi
 
@@ -22,29 +28,45 @@ Buka http://127.0.0.1:8000. Untuk hosting statis, gunakan dist sebagai direktori
 
 Sumber [Maharshi Pandya, Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset), dataset.csv. Data mentah 114.000 baris, 21 kolom termasuk indeks dan 114 label. Tidak ada augmentasi. Data latih, validasi dan uji dipisahkan sebelum perhitungan statistik normalisasi.
 
-- Label mencampur gaya, suasana, bahasa dan wilayah. Target proyek ialah **sembilan keluarga genre buatan peneliti**. Pemetaan eksplisit ada di analysis/train.py, analysis/results.json dan halaman Tentang. Pemetaan bersifat subjektif, terutama penggabungan Hip-hop / Reggae serta Jazz / Soul. Label tanpa pemetaan diabaikan.
+- Label mencampur gaya, suasana, bahasa dan wilayah. Target proyek ialah **sembilan keluarga genre buatan peneliti**. Pemetaan eksplisit ada di analysis/train.py, analysis/results.json dan halaman Tentang. Pemetaan bersifat subjektif, terutama penggabungan Hip-hop / Reggae serta Jazz / Soul. Sebanyak 96 dari 114 label dipetakan. Delapan belas label di luar cakupan diabaikan.
 - Sesudah menyaring nilai wajib yang kosong dan label tak terpetakan, tersisa 95.999 baris. ID dengan beberapa keluarga terpetakan dikeluarkan. Satu baris per ID dan per vektor audio identik dipertahankan. Hasil akhir 62.685 lagu. Versi berbeda atau artis yang sama masih bisa muncul di beberapa bagian.
 - Split stratifikasi 70/15/15 dengan seed 42 menghasilkan 43.879 latih, 9.403 validasi dan 9.403 uji. Tidak ada label, ID, judul, popularitas atau artis dalam masukan jaringan.
 - 13 masukan ialah durasi, danceability, energy, key, loudness, mode, speechiness, acousticness, instrumentalness, liveness, valence, tempo dan time signature. Durasi memakai log1p. Speechiness, instrumentalness dan liveness memakai akar kuadrat. Standardisasi memakai rata-rata dan simpangan baku train lalu dibatasi ±5. Key diperlakukan numerik sehingga jarak belum menangkap sifat melingkar nada.
-- Kelas terbesar Elektronik 16.552 lagu, terkecil Hip-hop / Reggae 3.128 lagu. Pelatihan memakai cross-entropy dengan bobot akar invers frekuensi relatif kelas pada train. Baseline mayoritas sekitar 26,4%.
+- Kelas terbesar Elektronik 16.552 lagu, terkecil Hip-hop / Reggae 3.128 lagu. Pelatihan memakai cross-entropy dengan bobot akar invers frekuensi relatif kelas pada train. Sebagai pembanding, selalu menebak Elektronik memberikan akurasi uji 26,41%.
 
-## Eksperimen deep learning
+## Tiga arsitektur deep learning
 
-Tiga arsitektur dilatih dari awal dengan NumPy dan backpropagation. Semua menggunakan 13 → 96 → 96 → 9, ReLU pada dua lapisan tersembunyi, softmax untuk keluaran, Adam, batch 256, laju awal 0,002 dengan penurunan linear, maksimum 35 epoch dan patience 7. Inisialisasi, urutan minibatch dan split sama. Bila h dan u adalah keluaran tersembunyi pertama dan kedua, masukan ke lapisan akhir berturut-turut u, u+h dan u×(1+h) secara elementwise. Residual menambah jalur langsung, sementara Product memodelkan interaksi multiplikatif. Semua memakai lapisan dense dengan struktur penghubung berbeda.
+Model dilatih dari awal menggunakan PyTorch. Data dan urutan pengacakan setiap epoch memakai seed 42. Setiap model mendapatkan indeks latih, validasi, dan uji yang identik. Ukuran batch disesuaikan dengan arsitektur.
 
-| Arsitektur | Epoch terpilih | Macro F1 validasi | Akurasi uji | Macro F1 uji | Top-3 uji |
+| Model | Cara mengolah masukan dan alasan pemilihan | Laju awal | Batch | Maks. epoch |
+|---|---|---:|---:|---:|
+| MLP | Jaringan padat 128 dan 96 neuron dengan SiLU, normalisasi batch dan dropout. Menjadi pembanding sederhana untuk 13 fitur numerik. | 0,003 | 512 | 55 |
+| TabNet | Tiga tahap keputusan menggunakan sparsemax untuk memilih fitur yang relevan bagi tiap lagu. Lebar keputusan dan perhatian masing-masing 16. | 0,015 | 1.024 | 60 |
+| FT-Transformer | Setiap fitur menjadi token berdimensi 32. Dua blok perhatian, masing-masing empat kepala, mempelajari interaksi seperti tempo dan energi. Token CLS menghasilkan sembilan skor. | 0,0015 | 512 | 32 |
+
+TabNet memakai `TabNetNoEmbeddings` dari `pytorch-tabnet` karena semua masukan berupa angka. FT-Transformer diimplementasikan dalam ukuran ringkas dengan ReGLU. Ketiganya menggunakan AdamW, penurunan laju belajar kosinus, pembobotan kelas dan penghentian setelah sembilan epoch berturut-turut tanpa kenaikan F1 makro validasi. TabNet juga memakai penalti entropi 0,001.
+
+**Pemilihan parameter.** Dua laju belajar MLP diuji. F1 makro validasi terbaik pada 0,001 mencapai 48,22% di epoch 51. Pada 0,003, hasilnya 49,64% di epoch 41. Konfigurasi kedua dipertahankan. FT-Transformer mencapai batas 32 epoch, dengan hasil validasi tertinggi di epoch 31. Model yang digunakan untuk pengujian selalu berasal dari epoch validasi terbaik masing-masing.
+
+## Hasil pada 9.403 lagu uji
+
+| Model | Epoch terpilih | F1 makro validasi | Akurasi uji | F1 makro uji | Top-3 uji |
 |---|---:|---:|---:|---:|---:|
-| MLP | 22 | 48,13% | 52,62% | 48,50% | 81,50% |
-| Residual MLP | 19 | 48,04% | 51,78% | 48,29% | 81,00% |
-| Product MLP | 35 | 48,32% | 52,43% | 48,41% | 80,88% |
+| MLP | 41 | 49,64% | **54,30%** | **49,98%** | 82,30% |
+| TabNet | 43 | 48,62% | 52,83% | 48,97% | 81,06% |
+| FT-Transformer | 31 | **50,19%** | 54,29% | 49,96% | **82,35%** |
 
-![Perubahan F1 makro dan log loss selama pelatihan](analysis/validasi.png)
+**FT-Transformer menjadi model utama** karena F1 makro validasinya tertinggi. F1 makro merata-ratakan F1 setiap genre dengan bobot yang sama sehingga kelas besar tidak mendominasi pemilihan. Model dipilih sebelum menghitung hasil uji ketiga arsitektur ini.
 
-**Product MLP dipilih menggunakan F1 makro validasi** sebelum membuka hasil uji. MLP unggul tipis pada uji. Perbedaan kecil pada satu seed tidak membuktikan keunggulan umum. Product mencapai batas epoch. Pengujian berulang dengan pemisahan berdasarkan artis menjadi langkah lanjutan.
+Pada data uji, MLP mengklasifikasi 5.106 lagu dengan benar, FT-Transformer 5.105, dan TabNet 4.968. Perbedaan satu lagu antara MLP dan FT-Transformer terlalu kecil untuk menyimpulkan salah satu selalu unggul. Pada 7.743 lagu, genre acuan masuk tiga prediksi tertinggi FT-Transformer. Angka Top-3 ini berbeda dari persentase benar untuk satu tebakan.
 
-Product MLP memiliki F1 sekitar 68,1% untuk Elektronik dan 25,6% untuk Jazz / Soul. Dari 589 lagu Jazz / Soul, hanya 140 dikenali dan 99 masuk Pop. Kedekatan ciri audio dan luasnya kelompok mungkin menyulitkan pemisahan. Top-3 mengukur seberapa sering label benar masuk tiga prediksi teratas. Periksa history (epoch, F1 validasi, log loss validasi), classification report serta confusion matrix di [hasil lengkap](analysis/results.json). Baris matriks adalah acuan, kolom adalah prediksi, urutan sesuai groups.
+![F1 makro dan log loss validasi per epoch](analysis/validasi.png)
 
-![Matriks kebingungan Product MLP pada data uji](analysis/matriks.png)
+**Analisis kesalahan.** F1 FT-Transformer paling tinggi pada Elektronik (70,42%) dan paling rendah pada Jazz / Soul (24,02%). Dari 589 lagu Jazz / Soul, 119 dikenali dengan benar dan 129 masuk Pop. TabNet justru meraih F1 lebih tinggi untuk Jazz / Soul (25,18%). Kemiripan fitur dan cakupan genre yang luas dapat mempersulit pemisahan kelas. Lihat [laporan setiap model](analysis/results.json) untuk presisi, recall, F1, jumlah lagu dan riwayat pelatihan.
+
+![Matriks kesalahan FT-Transformer pada data uji](analysis/matriks.png)
+
+**Batas interpretasi.** Pembagian data yang sama digunakan dalam eksperimen versi sebelumnya. Hasil ini mengukur kinerja pada satu pembagian data, dengan definisi sembilan keluarga buatan proyek. Pengujian lintas artis dan beberapa seed diperlukan untuk menilai kestabilan. Contoh lagu pada Studio diambil dari seluruh katalog, sehingga tidak semuanya merupakan data uji.
 
 ## Rekomendasi dan interpretasi
 
@@ -52,14 +74,27 @@ dist/engine.js menjalankan jaringan dengan bobot hasil pelatihan. Rekomendasi be
 
 Panel sensitivitas mengganti setiap fitur secara bergantian dengan median train, lalu menghitung perubahan probabilitas kelas terpilih dalam poin persentase. Ini pendekatan lokal sederhana yang bergantung pada nilai acuan. Hasil tidak membuktikan kausalitas.
 
-## Reproduksi
+## Reproduksi eksperimen
 
-```bash
-python -m pip install -r requirements.txt
-python analysis/train.py
-python analysis/plot.py
+Untuk menjalankan demo cukup buka aplikasi. Perintah berikut digunakan bila ingin **mengulangi pelatihan**, dari direktori utama dengan Python 3.12. Di Windows, lingkungan virtual dapat dipakai langsung tanpa aktivasi PowerShell.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe analysis/train.py
+.\.venv\Scripts\python.exe analysis/plot.py
 ```
 
-Untuk membuat ulang kedua grafik dengan hasil yang sudah tersedia, cukup pasang dependensi dan jalankan `python analysis/plot.py`. Pelatihan ulang hanya diperlukan jika ingin mengulangi eksperimen.
+Alternatif di lingkungan Python aktif, gunakan `python -m pip install -r requirements.txt`, `python analysis/train.py`, lalu `python analysis/plot.py`. Dengan PDM jalankan `pdm install`, `pdm run train`, `pdm run plot` dan `pdm run start`. Lingkungan eksperimen memakai Python 3.12 dan PyTorch 2.8.0 CPU. Hasil pelatihan ulang dapat sedikit berubah pada perangkat lain.
 
-Alternatif PDM dengan perintah pdm install, pdm run train, pdm run plot dan pdm run start. Skrip mengunduh CSV ke root bila belum tersedia. Jika unduhan gagal, letakkan dataset.csv dari sumber di atas di root. Skrip menimpa dist/models.js, dist/tracks.js dan analysis/results.json. SHA-256 CSV eksperimen tercatat dalam results.json. Uji kesetaraan inferensi dengan Node melalui `node analysis/check.cjs`. Font Manrope tersedia dengan lisensi di dist/OFL.txt.
+- [Skrip pelatihan](analysis/train.py) mengunduh `dataset.csv` jika belum tersedia dan memeriksa SHA-256 terhadap versi eksperimen di [Hugging Face](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset/blob/main/dataset.csv). CSV mentah tidak disertakan. Jika unduhan gagal, simpan CSV dari tautan tersebut di direktori utama.
+- Pelatihan memperbarui `dist/models.js`, `dist/tracks.js` dan `analysis/results.json`. Berkas bobot untuk aplikasi sudah tersedia. Gunakan `python analysis/plot.py` jika hanya ingin membuat ulang grafik dari hasil yang tersimpan. Perbarui juga tabel dokumentasi bila hasil eksperimen berubah.
+- [Mesin prediksi](dist/engine.js) menjalankan ketiga jaringan dalam JavaScript. Jalankan `node analysis/check.cjs` dengan Node.js untuk menguji 32 contoh per model, konsistensi laporan, keunikan katalog dan rekomendasi. Uji singkat ini dapat berjalan luring.
+- Untuk pengujian penuh, jalankan `node analysis/check.cjs --full` dengan dependensi Python terpasang dan CSV tersedia atau dapat diunduh. Di PowerShell, jika memakai langkah Windows di atas, atur `$env:PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path` terlebih dahulu. Uji ini mencocokkan matriks kesalahan dan Top-3 JavaScript dengan laporan PyTorch pada semua lagu uji.
+
+## Referensi implementasi
+
+- [TabNet, Arık dan Pfister](https://arxiv.org/abs/1908.07442) dan [pytorch-tabnet](https://github.com/dreamquark-ai/tabnet)
+- [FT-Transformer, Gorishniy dkk.](https://arxiv.org/abs/2106.11959)
+- Font Manrope dan [lisensinya](dist/OFL.txt)
