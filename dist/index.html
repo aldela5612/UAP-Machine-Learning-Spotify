@@ -1,23 +1,171 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NadaScope — Eksplorasi musik</title><link rel="stylesheet" href="style.css"></head>
-<body><header><div class="wrap flex"><strong><svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="#181126" stroke-width="3" stroke-linecap="round"><rect width="38" height="38" rx="13" fill="#bc9cff" stroke="none"/><path d="M7 17v4m6-9v14m6-19v24m6-19v14m6-9v4"/></svg>NadaScope</strong><nav><button class="on">Studio</button><button>Evaluasi model</button><button>Tentang</button></nav><button id="saved">♡ &nbsp; Tersimpan <b id="count">0</b></button></div></header>
-<main class="wrap">
-<section id="studio">
-<div class="flex intro"><div><h1>Studio musik</h1><p>Temukan genre dan lagu dengan karakter audio serupa.</p></div>
-<div class="search"><input id="query" type="search" placeholder="Cari lagu atau artis…" autocomplete="off" aria-label="Cari lagu atau artis"><div id="matches" hidden></div></div></div>
-<div id="hero"><canvas></canvas><div id="record"><div id="disk"></div><div id="cover"></div></div>
-<div class="meta"><small id="status"></small><h2 id="song"></h2><p id="artist"></p><div class="buttons"><button class="primary" id="shuffle">⇄ &nbsp; Acak lagu</button><button id="save"></button><a id="spotify" target="_blank" rel="noopener">Spotify ↗</a></div></div></div>
-<div class="grid"><article><div class="flex"><h3>Karakter audio</h3><button id="reset">↺ &nbsp;Atur ulang</button></div><div id="sliders"></div>
-<details><summary>7 fitur lainnya</summary><div id="extra"></div></details></article>
-<article><div class="flex"><h3>Prediksi genre</h3><select id="model" aria-label="Pilih model"><option>MLP</option><option>Residual MLP</option><option>Product MLP</option></select></div><div id="prediction" aria-live="polite"></div><details><summary>Fitur yang memengaruhi prediksi</summary><div id="explain"></div></details></article></div>
-<div class="flex sub"><div><h3>Rekomendasi untukmu</h3><p>Jarak audio lebih kecil berarti lebih mirip.</p></div><select id="filter" aria-label="Filter genre"><option value="-1">Semua genre</option></select></div>
-<div class="cards" id="rec"></div></section>
-<section id="eval" hidden></section>
-<section id="info" hidden><h1>Tentang NadaScope</h1><article><h3>Sistem Klasifikasi Genre dan Rekomendasi Musik Interaktif Berdasarkan Karakteristik Audio Spotify Menggunakan Deep Learning</h3>
-<p>Pilih lagu di kolom pencarian. Geser pengatur audio untuk menguji perubahan genre dan rekomendasi secara langsung. Atur ulang akan memulihkan profil asli lagu. Tombol Simpan menyimpan lagu asli pada peramban ini.</p>
-<h3>Dari audio ke genre</h3><p>Tiga jaringan saraf mempelajari 13 karakteristik dari metadata audio. Judul, artis dan popularitas tidak ikut menentukan prediksi. Sembilan keluarga genre merupakan pengelompokan dalam proyek ini. Sebagian label asli menggambarkan suasana atau asal negara sehingga cakupan katalog dibatasi.</p>
-<h3>Cara memilih lagu serupa</h3><p>Sistem membandingkan 13 fitur yang sudah ditransformasi dan distandardisasi dengan statistik data latih. Enam hasil diurutkan menurut akar rata-rata kuadrat selisih fitur. Judul yang sama disisihkan dan hanya satu lagu per artis utama ditampilkan. Filter menggunakan keluarga genre katalog. Sampul dan gelombang merupakan ilustrasi. Tautan Spotify membuka lagu di layanan asal.</p>
-<details><summary>Pemetaan label genre</summary><div id="mapping"></div></details>
-<p><a href="https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset" target="_blank" rel="noopener">Dataset Hugging Face ↗</a> · <a href="https://github.com/aldela5612/UAP-Machine-Learning-Spotify" target="_blank" rel="noopener">GitHub ↗</a></p></article></section>
-<section id="library" hidden><h1>Lagu tersimpan</h1><div id="list" class="cards"></div></section><footer>NadaScope &nbsp; / &nbsp; 62.685 lagu &nbsp; · &nbsp; 9 keluarga genre &nbsp; · &nbsp; UAP Machine Learning</footer></main>
-<script src="models.js"></script><script src="tracks.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NadaScope — Eksplorasi musik</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap flex">
+        <strong
+          ><svg
+            width="38"
+            height="38"
+            viewBox="0 0 38 38"
+            fill="none"
+            stroke="#181126"
+            stroke-width="3"
+            stroke-linecap="round"
+          >
+            <rect width="38" height="38" rx="13" fill="#bc9cff" stroke="none" />
+            <path d="M7 17v4m6-9v14m6-19v24m6-19v14m6-9v4" /></svg
+          >NadaScope</strong
+        >
+        <nav>
+          <button class="on">Studio</button><button>Evaluasi model</button
+          ><button>Tentang</button>
+        </nav>
+        <button id="saved">♡ &nbsp; Tersimpan <b id="count">0</b></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="studio">
+        <div class="flex intro">
+          <div>
+            <h1>Studio musik</h1>
+            <p>Temukan genre dan lagu dengan karakter audio serupa.</p>
+          </div>
+          <div class="search">
+            <input
+              id="query"
+              type="search"
+              placeholder="Cari lagu atau artis…"
+              autocomplete="off"
+              aria-label="Cari lagu atau artis"
+            />
+            <div id="matches" hidden></div>
+          </div>
+        </div>
+        <div id="hero">
+          <canvas></canvas>
+          <div id="record">
+            <div id="disk"></div>
+            <div id="cover"></div>
+          </div>
+          <div class="meta">
+            <small id="status"></small>
+            <h2 id="song"></h2>
+            <p id="artist"></p>
+            <div class="buttons">
+              <button class="primary" id="shuffle">Acak lagu</button><button id="save"></button
+              ><a id="spotify" target="_blank" rel="noopener">Buka Spotify</a>
+            </div>
+          </div>
+        </div>
+        <div class="grid">
+          <article>
+            <div class="flex">
+              <h3>Karakter audio</h3>
+              <button id="reset">Atur ulang</button>
+            </div>
+            <div id="sliders"></div>
+            <details>
+              <summary>7 fitur lainnya</summary>
+              <div id="extra"></div>
+            </details>
+          </article>
+          <article>
+            <div class="flex">
+              <h3>Prediksi genre</h3>
+              <select id="model" aria-label="Pilih model"></select>
+            </div>
+            <div id="prediction" aria-live="polite"></div>
+            <details id="compare">
+              <summary>Bandingkan 3 model pada lagu ini</summary>
+              <div id="comparison"></div>
+            </details>
+            <details>
+              <summary>Fitur yang memengaruhi prediksi</summary>
+              <div id="explain"></div>
+            </details>
+          </article>
+        </div>
+        <div class="flex sub">
+          <div>
+            <h3>Rekomendasi untukmu</h3>
+            <p>Jarak audio lebih kecil berarti lebih mirip.</p>
+          </div>
+          <select id="filter" aria-label="Filter genre">
+            <option value="-1">Semua genre</option>
+          </select>
+        </div>
+        <div class="cards" id="rec"></div>
+      </section>
+      <section id="eval" hidden></section>
+      <section id="info" hidden>
+        <h1>Tentang NadaScope</h1>
+        <article>
+          <h3>
+            Sistem Klasifikasi Genre dan Rekomendasi Musik Interaktif Berdasarkan Karakteristik
+            Audio Spotify Menggunakan Deep Learning
+          </h3>
+          <p>
+            Pilih lagu di kolom pencarian. Geser pengatur audio untuk menguji perubahan genre
+            dan rekomendasi secara langsung. Atur ulang akan memulihkan profil asli lagu. Tombol
+            Simpan menyimpan lagu asli pada peramban ini.
+          </p>
+          <h3>Dari audio ke genre</h3>
+          <p>
+            Tiga jaringan saraf mempelajari 13 karakteristik dari metadata audio. MLP
+            menggabungkan fitur lewat lapisan terhubung penuh. TabNet memilih fitur secara
+            bertahap. FT-Transformer mengubah setiap fitur menjadi token angka dan mempelajari
+            hubungan antartoken. Judul, artis dan popularitas tidak ikut menentukan prediksi.
+            Sembilan keluarga genre merupakan pengelompokan dalam proyek ini. Sebagian label
+            asli menggambarkan suasana atau asal negara sehingga cakupan katalog dibatasi.
+          </p>
+          <h3>Cara memilih lagu serupa</h3>
+          <p>
+            Sistem membandingkan 13 fitur yang sudah ditransformasi dan distandardisasi dengan
+            statistik data latih. Enam hasil diurutkan menurut akar rata-rata kuadrat selisih
+            fitur. Judul yang sama disisihkan dan hanya satu lagu per artis utama ditampilkan.
+            Filter menggunakan keluarga genre katalog. Sampul dan gelombang merupakan ilustrasi.
+            Tautan Spotify membuka lagu di layanan asal.
+          </p>
+          <details>
+            <summary>Pemetaan label genre</summary>
+            <div id="mapping"></div>
+          </details>
+          <p>
+            <a
+              href="https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset"
+              target="_blank"
+              rel="noopener"
+              >Dataset Hugging Face</a
+            >
+            ·
+            <a
+              href="https://github.com/aldela5612/UAP-Machine-Learning-Spotify"
+              target="_blank"
+              rel="noopener"
+              >GitHub</a
+            >
+          </p>
+        </article>
+      </section>
+      <section id="library" hidden>
+        <h1>Lagu tersimpan</h1>
+        <div id="list" class="cards"></div>
+      </section>
+      <footer>
+        NadaScope &nbsp; / &nbsp; 62.685 lagu &nbsp; · &nbsp; 9 keluarga genre &nbsp; · &nbsp;
+        UAP Machine Learning
+      </footer>
+    </main>
+    <script src="models.js"></script>
+    <script src="tracks.js"></script>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
