@@ -12,7 +12,7 @@ Untuk cadangan luring, ekstrak seluruh proyek dan buka `dist/index.html`. Semua 
 
 ### 2. Prediksi langsung · 60 detik
 
-Cari **Glimpse of Us** oleh **Joji**. Pilih **Bandingkan 3 model pada lagu ini**.
+Klik **Masuk Studio** di beranda. Lagu awal adalah **Glimpse of Us** oleh **Joji**. Jika lagu lain sudah dipilih, cari kembali judulnya. Tunjukkan tiga baris di panel **Perbandingan model**.
 
 “Ketiga model menempatkan Pop di urutan pertama. MLP memberi skor 37,58%, TabNet 40,56%, dan FT-Transformer 39,92%. Ini skor untuk satu lagu. Akurasi harus dihitung dari banyak lagu yang labelnya diketahui.”
 
@@ -28,7 +28,7 @@ Pilih filter Pop, buka satu rekomendasi, lalu simpan dan tampilkan halaman **Ter
 
 ### 4. Evaluasi model · 75 detik
 
-Buka **Evaluasi model**.
+Pilih **Evaluasi** di menu atas atau **Evaluasi Model** di beranda.
 
 “Saya melatih tiga arsitektur dari awal. MLP menggabungkan semua fitur melalui dua lapisan tersembunyi. TabNet memilih fitur secara bertahap. FT-Transformer mengubah setiap angka menjadi representasi yang disebut token, lalu mempelajari hubungan antarfitur. Data dibagi 70% latih, 15% validasi, dan 15% uji. Saya memilih FT-Transformer melalui F1 makro validasi tertinggi, 50,19%. F1 makro memberi bobot sama kepada sembilan genre.”
 
@@ -41,6 +41,10 @@ Pilih FT-Transformer pada **Telusuri hasil uji**. Pada matriks, klik baris Jazz 
 ### 5. Penutup · 20 detik
 
 “Proyek ini bekerja langsung di browser. Batasannya ialah cakupan sembilan kelompok genre dan belum adanya pengujian kepuasan pengguna. Untuk pengembangan berikutnya, saya ingin memisahkan artis antarbagian data dan meminta pendengar menilai rekomendasi.”
+
+## Jika ingin menunjukkan kuis
+
+Pilih **Kuis Genre** di beranda. Tunjukkan ciri audio lalu pilih salah satu dari empat jawaban. Bandingkan label katalog dengan prediksi ketiga model. Ada lima soal per sesi. Skor ini mengukur jawaban pemain dan terpisah dari hasil evaluasi model.
 
 ## Pertanyaan yang mungkin muncul
 

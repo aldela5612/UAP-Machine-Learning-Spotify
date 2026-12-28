@@ -6,13 +6,17 @@
 
 Pendengar sering ingin menemukan lagu dengan karakter tertentu meski tidak tahu nama genrenya. NadaScope memprediksi satu dari sembilan keluarga genre dari 13 fitur audio dan merekomendasikan enam lagu dengan karakter paling mirip. Pengguna bisa membandingkan tiga model, menggeser satu fitur dan mengamati perubahannya. Katalog bersifat statis. Sampul merupakan ilustrasi dan tautan lagu membuka Spotify. Aplikasi tidak memuat rekaman audio atau memerlukan kunci API.
 
-![Tampilan Studio NadaScope](analysis/studio.png)
+![Beranda NadaScope](analysis/beranda.jpg)
 
 ## Mencoba NadaScope
 
-1. Di **Studio**, cari *Glimpse of Us* oleh Joji. Pilih **Bandingkan 3 model pada lagu ini**. Klik baris model untuk melihat tiga prediksi dan uji sensitivitasnya.
+1. Pilih **Masuk Studio**. *Glimpse of Us* oleh Joji menjadi contoh awal. Ketiga prediksi tampil bersama di **Perbandingan model**. Klik baris model untuk melihat tiga prediksi dan uji sensitivitasnya.
 2. Geser energi, amati hasil dan tekan **Atur ulang**. Pilih filter genre atau simpan satu rekomendasi.
-3. Di **Evaluasi model**, pilih model dalam **Telusuri hasil uji**. Klik sebuah sel pada matriks untuk membaca jumlah lagu dan persentasenya terhadap genre acuan.
+3. Di **Evaluasi**, pilih model dalam **Telusuri hasil uji**. Klik sebuah sel pada matriks untuk membaca jumlah lagu dan persentasenya terhadap genre acuan.
+4. Di **Koleksi Lagu**, cari judul atau artis dan pilih lagunya untuk membuka Studio.
+5. Di **Kuis Genre**, tebak label katalog lima lagu. Setelah menjawab, bandingkan tebakanmu dengan hasil tiga model. Skor pemain hanya berlaku selama sesi berlangsung.
+
+![Tampilan Studio NadaScope](analysis/studio.png)
 
 ## Menjalankan aplikasi
 
