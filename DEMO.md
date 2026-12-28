@@ -1,8 +1,8 @@
 # Panduan demo UAP NadaScope
 
-[Demo publik](https://nadascope-audio-209.burblingfjord256.chatgpt.site) · [Repositori](https://github.com/aldela5612/UAP-Machine-Learning-Spotify) · [Hasil eksperimen](analysis/results.json)
+[Demo HTML cadangan](https://nadascope-audio-209.burblingfjord256.chatgpt.site) · [Repositori](https://github.com/aldela5612/UAP-Machine-Learning-Spotify) · [Hasil eksperimen](analysis/results.json)
 
-Untuk cadangan luring, ekstrak seluruh proyek dan buka `dist/index.html`. Semua model sudah dilatih. Siapkan tab Studio dan [grafik validasi](analysis/validasi.png).
+Untuk demo utama, ikuti [petunjuk instalasi Streamlit](README.md#menjalankan-aplikasi-streamlit). Jika sudah terpasang, dari folder utama jalankan `.\.venv\Scripts\python.exe -m streamlit run app.py` di Windows. Pertahankan terminal selama demo. Pelatihan ulang tidak diperlukan. Siapkan juga [grafik validasi](analysis/validasi.png). Versi HTML di `dist/index.html` bisa menjadi cadangan.
 
 ## Alur presentasi sekitar empat menit
 
@@ -16,7 +16,7 @@ Klik **Masuk Studio** di beranda. Lagu awal adalah **Glimpse of Us** oleh **Joji
 
 “Ketiga model menempatkan Pop di urutan pertama. MLP memberi skor 37,58%, TabNet 40,56%, dan FT-Transformer 39,92%. Ini skor untuk satu lagu. Akurasi harus dihitung dari banyak lagu yang labelnya diketahui.”
 
-Klik baris TabNet. Geser **Energi** sampai 1,00 dan biarkan 12 fitur lain tetap. Pada versi ini, TabNet masih memilih Pop, sedangkan MLP dan FT-Transformer memilih Klasik / Instrumental. Kombinasi simulasi ini dapat terasa tidak alami. Klik **Atur ulang** dan kembalikan pilihan ke FT-Transformer.
+Klik baris TabNet. Geser **Energi** sampai 1,00, lepaskan penggeser, dan biarkan 12 fitur lain tetap. Pada versi ini, TabNet masih memilih Pop, sedangkan MLP dan FT-Transformer memilih Klasik / Instrumental. Kombinasi simulasi ini dapat terasa tidak alami. Klik **Atur ulang** dan kembalikan pilihan ke FT-Transformer.
 
 “Pada bagian pengaruh fitur, saya mengganti satu nilai dengan median data latih dan mengukur perubahan skor. Ini menjelaskan seberapa peka model terhadap perubahan itu. Hasilnya tidak membuktikan hubungan sebab akibat.”
 
@@ -24,7 +24,7 @@ Klik baris TabNet. Geser **Energi** sampai 1,00 dan biarkan 12 fitur lain tetap.
 
 “Untuk rekomendasi saya mencari lagu dengan jarak terkecil pada 13 fitur yang sudah distandardisasi. Saya membatasi satu hasil per artis utama agar rekomendasi lebih bervariasi.”
 
-Pilih filter Pop, buka satu rekomendasi, lalu simpan dan tampilkan halaman **Tersimpan**. Mengganti model saja akan mengubah prediksi, sedangkan rekomendasi memakai profil audio yang sama.
+Pilih filter Pop, buka satu rekomendasi, lalu simpan dan tampilkan halaman **Tersimpan**. Memilih baris model membuka rincian prediksinya. Rekomendasi tetap memakai profil audio yang sama. Favorit tersimpan selama sesi aktif.
 
 ### 4. Evaluasi model · 75 detik
 
@@ -34,13 +34,13 @@ Pilih **Evaluasi** di menu atas atau **Evaluasi Model** di beranda.
 
 “MLP memperoleh akurasi uji tertinggi 54,30%. FT-Transformer memperoleh 54,29%. Selisihnya hanya satu lagu dari 9.403. Saya mempertahankan keputusan berdasarkan validasi. Saat tiga pilihan ditampilkan, genre acuan masuk tiga besar pada 82,35% lagu uji FT-Transformer.”
 
-Pilih FT-Transformer pada **Telusuri hasil uji**. Pada matriks, klik baris Jazz / Soul dan kolom Pop.
+Pilih FT-Transformer pada **Telusuri hasil uji**. Di bawah matriks, pilih **Jazz / Soul** pada **Genre acuan** dan **Pop** pada **Hasil prediksi**.
 
 “Dari 589 lagu Jazz / Soul, sebanyak 119 dikenali dengan benar dan 129 diprediksi sebagai Pop. Kesalahan ini menarik karena angka akurasi keseluruhan tidak memperlihatkan pasangan genre yang sering tertukar.”
 
 ### 5. Penutup · 20 detik
 
-“Proyek ini bekerja langsung di browser. Batasannya ialah cakupan sembilan kelompok genre dan belum adanya pengujian kepuasan pengguna. Untuk pengembangan berikutnya, saya ingin memisahkan artis antarbagian data dan meminta pendengar menilai rekomendasi.”
+“Saya membangun aplikasi dengan Streamlit. Pengguna mengatur fitur melalui browser, lalu Python menjalankan ketiga model dan mencari lagu serupa. Batasannya ialah cakupan sembilan kelompok genre dan belum adanya pengujian kepuasan pengguna. Untuk pengembangan berikutnya, saya ingin memisahkan artis antarbagian data dan meminta pendengar menilai rekomendasi.”
 
 ## Jika ingin menunjukkan kuis
 
@@ -56,14 +56,15 @@ Pilih **Kuis Genre** di beranda. Tunjukkan ciri audio lalu pilih salah satu dari
 | Kenapa epoch berbeda? | Batas epoch dan kecepatan belajar berbeda. Epoch terbaik MLP 41, TabNet 43, FT-Transformer 31. Jumlah epoch yang dijalankan masing-masing 50, 52, dan 32. |
 | Mana yang terbaik? | FT-Transformer dipilih di validasi dan unggul pada Top-3 uji. MLP unggul tipis pada akurasi dan F1 makro uji. TabNet memiliki F1 tertinggi di antara ketiga model untuk Jazz / Soul. |
 | Contoh prediksi salah? | Cari As It Was oleh Harry Styles. Label katalog Pop, prediksi pertama FT-Transformer Latin dengan skor 28,65%. Ini contoh Studio, bukan bukti independen untuk data uji. |
-| Apakah ini memakai transfer learning? | Seluruh parameter jaringan dipelajari dari awal menggunakan PyTorch. Bobot akhir digunakan untuk inferensi di JavaScript. |
-| Apakah memakai Streamlit? | Antarmuka memakai HTML, CSS dan JavaScript. Python digunakan untuk melatih, mengevaluasi dan mengekspor model. |
+| Apakah ini memakai transfer learning? | Seluruh parameter jaringan dipelajari dari awal menggunakan PyTorch. Bobot akhir digunakan untuk inferensi dengan NumPy di server Streamlit. |
+| Apakah memakai Streamlit? | Ya. Streamlit mengatur halaman dan interaksi, Python menghitung prediksi dan rekomendasi. Komponen JavaScript khusus menangani lima penggeser vertikal. |
 | Mengapa akurasi sekitar 54%? | Fitur angka dapat mirip pada beberapa kelompok. Label luas, lirik dan konteks budaya juga berpengaruh pada cara manusia mengelompokkan lagu. Perlu eksperimen tambahan untuk menguji penyebabnya. |
-| Bagaimana mengecek hasil web? | Jalankan `node analysis/check.cjs` untuk contoh prediksi. Perintah dengan `--full` memeriksa matriks dan Top-3 pada 9.403 lagu untuk setiap model. Lihat README untuk prasyarat. |
+| Bagaimana mengecek hasil web? | Jalankan `python check_streamlit.py` di lingkungan Streamlit. Hasil prediksi dibandingkan dengan 32 contoh PyTorch per model. Uji HTML terpisah dijelaskan di README. |
 
 ## Lokasi kode untuk ditunjukkan
 
 - `analysis/train.py` memuat pembersihan data di `dataset()`, arsitektur di `build()` dan `FTTransformer`, pelatihan di `train()`, serta pemilihan model dan evaluasi di `export()`.
-- `dist/engine.js` menghitung prediksi dengan `predict()` dan rekomendasi dengan `nearest()`.
-- `dist/app.js` menghubungkan kontrol Studio, perbandingan model dan matriks kesalahan.
+- `app.py` mengatur navigasi, sesi, Studio, Kuis Genre, dan Evaluasi. Tunjukkan `controls()`, `compare()` dan `evaluation()`.
+- `nadascope.py` menjalankan model dengan `predict()` serta menghitung rekomendasi dengan `nearest()`.
+- `mixer.js` mengirim nilai lima penggeser utama ke Streamlit. Delapan fitur lainnya menggunakan `st.slider`.
 - `analysis/results.json` memuat metrik tiap kelas. Kolom dan baris matriks mengikuti urutan `groups`.
