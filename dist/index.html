@@ -4,104 +4,220 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>NadaScope — Eksplorasi musik</title>
+    <meta name="theme-color" content="#10091e" />
+    <meta
+      name="description"
+      content="Jelajahi genre musik dengan 13 fitur audio Spotify. Bandingkan prediksi tiga model dan temukan lagu serupa di NadaScope."
+    />
+    <link rel="preload" as="image" href="loft.webp" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <svg aria-hidden="true" style="position: absolute; width: 0; height: 0">
+      <symbol id="i-wave" viewBox="0 0 24 24">
+        <path d="M1 12h2q1 0 2-4t3 5 3-6 3 4 3 1 3 0h3" />
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M12 21 3 12C-2 4 7 0 12 6 17 0 26 4 21 12Z" />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.2" />
+      </symbol>
+      <symbol id="i-disc" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="10" rx="11" ry="6" />
+        <ellipse cx="12" cy="10" rx="3" ry="1.7" />
+        <path d="M1 10v4a11 6 0 0 0 22 0v-4M1 12a11 6 0 0 0 22 0" />
+      </symbol>
+      <symbol id="i-mix" viewBox="0 0 24 24">
+        <path d="M4 2v8m0 4v8M12 2v4m0 4v12m8-20v10m0 4v6" />
+        <rect x="2" y="10" width="4" height="4" rx="1" />
+        <rect x="10" y="6" width="4" height="4" rx="1" />
+        <rect x="18" y="12" width="4" height="4" rx="1" />
+      </symbol>
+      <symbol id="i-pad" viewBox="0 0 24 24">
+        <path d="M8 5h8q4 0 5 6l2 7q-1 4-5 0l-3-3H9l-3 3q-4 4-5 0l2-8q1-5 5-5Z" />
+        <path d="M5 10h4M7 8v4m8-1h.1m2-2h.1" />
+      </symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M2 21V10h4v11zm6 0V6h4v15zm6 0V2h4v19zm6 0v-8h3v8z"
+        />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6m-6-1a9 9 0 1 1 1 8" /></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24">
+        <path d="M2 5c10 0 9 14 18 14m-3-3 3 3-3 3M2 19q4 0 7-5m5-6q2-3 6-3m-3-3 3 3-3 3" />
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path d="M9 5H4v15h15v-5m-9-1L21 3m-8 0h8v8" />
+      </symbol>
+    </svg>
     <header>
-      <div class="wrap flex">
-        <strong
-          ><svg
-            width="38"
-            height="38"
-            viewBox="0 0 38 38"
-            fill="none"
-            stroke="#181126"
-            stroke-width="3"
-            stroke-linecap="round"
-          >
-            <rect width="38" height="38" rx="13" fill="#bc9cff" stroke="none" />
-            <path d="M7 17v4m6-9v14m6-19v24m6-19v14m6-9v4" /></svg
-          >NadaScope</strong
+      <div class="bar">
+        <a href="#beranda" class="logo"
+          ><svg class="icon wave" aria-hidden="true"><use href="#i-wave" /></svg> NadaScope</a
         >
-        <nav>
-          <button class="on">Studio</button><button>Evaluasi model</button
-          ><button>Tentang</button>
+        <nav aria-label="Menu utama">
+          <a href="#beranda">Beranda</a><a href="#studio">Studio</a><a href="#kuis">Kuis</a
+          ><a href="#evaluasi">Evaluasi</a>
         </nav>
-        <button id="saved">♡ &nbsp; Tersimpan <b id="count">0</b></button>
+        <div class="tools">
+          <a id="saved" href="#tersimpan"
+            ><svg class="icon fav-icon" aria-hidden="true"><use href="#i-heart" /></svg>
+            Tersimpan <b id="count">0</b></a
+          >
+          <a class="tip" href="#tentang" aria-label="Panduan dan tentang NadaScope"
+            ><svg class="icon help" aria-hidden="true"><use href="#i-help" /></svg
+          ></a>
+        </div>
       </div>
     </header>
-    <main class="wrap">
-      <section id="studio">
-        <div class="flex intro">
-          <div>
-            <h1>Studio musik</h1>
-            <p>Temukan genre dan lagu dengan karakter audio serupa.</p>
+    <main>
+      <section id="home">
+        <div class="scene">
+          <h1 class="sr">NadaScope</h1>
+          <p class="slogan">Pilih alat untuk mulai menjelajah</p>
+          <div class="stations">
+            <a href="#koleksi"
+              ><svg class="icon disc" aria-hidden="true"><use href="#i-disc" /></svg> Koleksi
+              Lagu</a
+            >
+            <a class="primary" href="#studio"
+              ><svg class="icon mix" aria-hidden="true"><use href="#i-mix" /></svg> Masuk
+              Studio</a
+            >
+            <a href="#kuis"
+              ><svg class="icon pad" aria-hidden="true"><use href="#i-pad" /></svg> Kuis
+              Genre</a
+            >
+            <a href="#evaluasi"
+              ><svg class="icon chart" aria-hidden="true"><use href="#i-chart" /></svg> Evaluasi
+              Model</a
+            >
           </div>
+          <div class="stats">
+            <span>62.685 lagu</span><span>9 kelompok genre</span><span>3 model AI</span>
+          </div>
+        </div>
+      </section>
+      <section hidden id="workroom" class="wide">
+        <h1 class="sr">Studio musik</h1>
+        <div id="hero">
           <div class="search">
-            <input
+            <svg class="icon glass" aria-hidden="true"><use href="#i-search" /></svg
+            ><input
               id="query"
               type="search"
-              placeholder="Cari lagu atau artis…"
+              placeholder="Cari lagu atau artis"
               autocomplete="off"
               aria-label="Cari lagu atau artis"
             />
             <div id="matches" hidden></div>
           </div>
-        </div>
-        <div id="hero">
-          <canvas></canvas>
-          <div id="record">
-            <div id="disk"></div>
-            <div id="cover"></div>
-          </div>
           <div class="meta">
             <small id="status"></small>
             <h2 id="song"></h2>
-            <p id="artist"></p>
+            <div class="by"><span id="artist"></span><span id="tag"></span></div>
             <div class="buttons">
-              <button class="primary" id="shuffle">Acak lagu</button><button id="save"></button
-              ><a id="spotify" target="_blank" rel="noopener">Buka Spotify</a>
+              <button id="shuffle">
+                <svg class="icon shuffle" aria-hidden="true"><use href="#i-shuffle" /></svg>
+                Acak lagu</button
+              ><button id="save"></button
+              ><a
+                id="spotify"
+                target="_blank"
+                rel="noopener"
+                title="Buka Spotify"
+                aria-label="Buka Spotify"
+                ><svg class="icon external" aria-hidden="true"><use href="#i-external" /></svg
+              ></a>
             </div>
           </div>
         </div>
         <div class="grid">
           <article>
-            <div class="flex">
-              <h3>Karakter audio</h3>
-              <button id="reset">Atur ulang</button>
+            <div class="panel">
+              <h3>
+                <svg class="icon mix" aria-hidden="true"><use href="#i-mix" /></svg> Karakter
+                audio
+              </h3>
+              <button id="reset">
+                <svg class="icon reset" aria-hidden="true"><use href="#i-reset" /></svg> Atur
+                ulang
+              </button>
             </div>
             <div id="sliders"></div>
             <details>
-              <summary>7 fitur lainnya</summary>
+              <summary>8 fitur lainnya</summary>
               <div id="extra"></div>
             </details>
           </article>
           <article>
-            <div class="flex">
-              <h3>Prediksi genre</h3>
-              <select id="model" aria-label="Pilih model"></select>
+            <div class="panel">
+              <h3>
+                <svg class="icon chart" aria-hidden="true"><use href="#i-chart" /></svg>
+                Perbandingan model
+              </h3>
             </div>
-            <div id="prediction" aria-live="polite"></div>
-            <details id="compare">
-              <summary>Bandingkan 3 model pada lagu ini</summary>
-              <div id="comparison"></div>
-            </details>
-            <details>
-              <summary>Fitur yang memengaruhi prediksi</summary>
+            <div id="comparison"></div>
+            <div id="agreement" aria-live="polite"></div>
+            <details id="details">
+              <summary>Rincian prediksi dan pengaruh fitur</summary>
+              <select id="model" aria-label="Pilih model"></select>
+              <div id="prediction"></div>
               <div id="explain"></div>
             </details>
           </article>
         </div>
-        <div class="flex sub">
+        <div class="sub flex">
           <div>
             <h3>Rekomendasi untukmu</h3>
-            <p>Jarak audio lebih kecil berarti lebih mirip.</p>
+            <p>Semakin kecil jarak audio, semakin mirip lagunya.</p>
           </div>
           <select id="filter" aria-label="Filter genre">
             <option value="-1">Semua genre</option>
           </select>
         </div>
         <div class="cards" id="rec"></div>
+      </section>
+      <section hidden id="catalog">
+        <div class="flex">
+          <h1>Koleksi lagu</h1>
+          <div class="search">
+            <svg class="icon glass" aria-hidden="true"><use href="#i-search" /></svg
+            ><input
+              id="find"
+              type="search"
+              placeholder="Cari lagu atau artis"
+              aria-label="Cari di koleksi"
+            />
+          </div>
+        </div>
+        <div class="flex" id="pages">
+          <p id="total" role="status"></p>
+          <div class="buttons">
+            <button id="back" aria-label="Sebelumnya">←</button><span id="page"></span
+            ><button id="next" aria-label="Berikutnya">→</button>
+          </div>
+        </div>
+        <div id="collection" class="cards"></div>
+      </section>
+      <section hidden id="quiz">
+        <article>
+          <div class="panel">
+            <h3>
+              <svg class="icon pad" aria-hidden="true"><use href="#i-pad" /></svg> Kuis Genre
+            </h3>
+            <span id="progress"></span>
+          </div>
+          <div id="question"></div>
+        </article>
       </section>
       <section id="eval" hidden></section>
       <section id="info" hidden>
@@ -112,9 +228,16 @@
             Audio Spotify Menggunakan Deep Learning
           </h3>
           <p>
-            Pilih lagu di kolom pencarian. Geser pengatur audio untuk menguji perubahan genre
-            dan rekomendasi secara langsung. Atur ulang akan memulihkan profil asli lagu. Tombol
-            Simpan menyimpan lagu asli pada peramban ini.
+            Pilih Masuk Studio atau buka lagu dari Koleksi Lagu. Klik salah satu baris model
+            untuk melihat rincian prediksinya. Geser pengatur audio untuk menguji perubahan
+            genre dan rekomendasi secara langsung. Atur ulang akan memulihkan profil asli lagu.
+            Tombol Simpan menyimpan lagu asli pada peramban ini.
+          </p>
+          <h3>Kuis genre</h3>
+          <p>
+            Tebak kelompok genre lima lagu berdasarkan ciri audionya. Setiap jawaban
+            dibandingkan dengan label katalog. Skor kuis hanya berlaku untuk sesi ini dan tidak
+            digunakan untuk melatih atau menilai model.
           </p>
           <h3>Dari audio ke genre</h3>
           <p>
@@ -130,8 +253,8 @@
             Sistem membandingkan 13 fitur yang sudah ditransformasi dan distandardisasi dengan
             statistik data latih. Enam hasil diurutkan menurut akar rata-rata kuadrat selisih
             fitur. Judul yang sama disisihkan dan hanya satu lagu per artis utama ditampilkan.
-            Filter menggunakan keluarga genre katalog. Sampul dan gelombang merupakan ilustrasi.
-            Tautan Spotify membuka lagu di layanan asal.
+            Filter menggunakan keluarga genre katalog. Sampul dan dekorasi studio merupakan
+            ilustrasi. Tautan Spotify membuka lagu di layanan asal.
           </p>
           <details>
             <summary>Pemetaan label genre</summary>

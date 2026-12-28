@@ -7,6 +7,7 @@ let seed,
 try {
   likes = JSON.parse(localStorage.nada || '[]');
 } catch {}
+if (!Array.isArray(likes)) likes = [];
 const fields = [
   'Durasi (detik)',
   'Danceability',
@@ -22,84 +23,50 @@ const fields = [
   'Tempo (BPM)',
   'Birama',
 ];
-const order = [1, 2, 7, 10, 11, 8, 0, 3, 4, 5, 6, 9, 12];
+const order = [2, 7, 10, 11, 9, 1, 8, 0, 3, 4, 5, 6, 12];
 const bounds = fields.map((_, i) => [
   Math.min(...tracks.map((t) => t[i + 5])),
   Math.max(...tracks.map((t) => t[i + 5])),
 ]);
+
 function art(t) {
-  const u = [...t[0]].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
+  const id = t[3];
   return (
-    '<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="hsl(' +
-    u +
-    ',45%,22%)"/><circle cx="100" cy="82" r="61" fill="hsl(' +
-    ((u + 95) % 360) +
-    ',100%,78%)"/>' +
-    Array.from(
-      { length: 52 },
-      (_, i) =>
-        '<path d="M-5 ' +
-        (95 + i * 3) +
-        ' Q50 ' +
-        (10 + i * 5 + (u % 30)) +
-        ' 100 ' +
-        (107 + i * 2) +
-        ' T210 ' +
-        (74 + i * 3) +
-        '" fill="none" stroke="hsl(' +
-        ((u + i * 2) % 360) +
-        ',83%,' +
-        (75 - i * 0.65) +
-        '%)" stroke-width="3"/>',
-    ).join('') +
-    '<text x="12" y="22" font-family="monospace" font-size="11" fill="white">NS / ' +
-    String(u).padStart(3, '0') +
-    '</text></svg>'
+    '<span class="art" style="background-position:' +
+    (id % 3) * 50 +
+    '% ' +
+    Math.floor(id / 3) * 50 +
+    '%"></span>'
   );
 }
-function waves() {
-  const c = document.querySelector('canvas'),
-    w = (c.width = c.clientWidth * 2),
-    h = (c.height = c.clientHeight * 2),
-    g = c.getContext('2d');
-  for (let n = 0; n < 95; n++) {
-    const p = n / 94;
-    g.beginPath();
-    for (let i = 0; i <= 400; i++) {
-      let x = i / 400;
-      let y =
-        0.56 +
-        0.25 * Math.sin(x * 9 + p * 2.8) +
-        0.14 * Math.cos(19 * x - p * 2) +
-        0.25 * (p - 0.5);
-      g.lineTo(w * x, y * h);
-    }
-    let grad = g.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, '#ddafff25');
-    grad.addColorStop(0.53, '#eaaeff09');
-    grad.addColorStop(0.84, 'hsla(' + (252 + p * 115) + ',100%,80%,.85)');
-    grad.addColorStop(1, '#ffc4b895');
-    g.strokeStyle = grad;
-    g.lineWidth = 1.45;
-    g.stroke();
-  }
-}
-new ResizeObserver(waves).observe($('hero'));
-function go(page) {
-  ['studio', 'eval', 'info', 'library'].forEach((id) => ($(id).hidden = id !== page));
-  document
-    .querySelectorAll('nav button,#saved')
-    .forEach((b, i) =>
-      b.classList.toggle('on', ['studio', 'eval', 'info', 'library'][i] === page),
-    );
-  if (page === 'library') library();
+const routes = {
+  beranda: 'home',
+  studio: 'workroom',
+  koleksi: 'catalog',
+  kuis: 'quiz',
+  tersimpan: 'library',
+  tentang: 'info',
+  evaluasi: 'eval',
+};
+function go() {
+  const key = location.hash.slice(1);
+  const route = Object.hasOwn(routes, key) ? key : 'beranda';
+  for (const [k, section] of Object.entries(routes)) $(section).hidden = k !== route;
+  document.querySelectorAll('header a').forEach((el) => {
+    if (el.hash === '#' + route) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
+  document.body.classList.toggle('home', route === 'beranda');
+  $('matches').hidden = true;
+  if (route === 'koleksi') drawCatalog();
+  if (route === 'tersimpan') library();
+  if (route === 'kuis' && !round) startQuiz();
   window.scrollTo(0, 0);
 }
-document
-  .querySelectorAll('nav button,#saved')
-  .forEach((b, i) => (b.onclick = () => go(['studio', 'eval', 'info', 'library'][i])));
+window.addEventListener('hashchange', go);
 function library() {
   $('count').textContent = likes.length;
+  $('count').hidden = !likes.length;
   $('save').textContent = likes.includes(seed[0]) ? '♥ Tersimpan' : '♡ Simpan';
   const rows = likes.map((id) => tracks.find((t) => t[0] === id)).filter(Boolean);
   $('list').innerHTML =
@@ -115,6 +82,7 @@ function toggle(id) {
   }
   library();
   recommend();
+  if (!$('catalog').hidden) drawCatalog();
 }
 function card(t, d) {
   const idx = tracks.indexOf(t);
@@ -129,7 +97,7 @@ function card(t, d) {
     esc(t[2]) +
     '</p><em>' +
     labels[t[3]] +
-    (d == null ? '' : ' · ' + d.toFixed(3)) +
+    (d == null ? '' : ' · ' + d.toFixed(3).replace('.', ',')) +
     '</em></div></button><button class="heart" aria-label="Ubah simpan lagu" data-like="' +
     idx +
     '">' +
@@ -194,16 +162,21 @@ function show(i) {
         : i === 11 || i === 4
           ? v.toFixed(1)
           : v.toFixed(2);
+  $('v' + i).textContent = $('v' + i).textContent.replace('.', ',');
   const stop = ((v - s.min) / (s.max - s.min)) * 100;
-  s.style.background = 'linear-gradient(90deg,#bb9aff ' + stop + '%,#373546 ' + stop + '%)';
+  s.style.setProperty('--stop', stop + '%');
+  s.setAttribute('aria-valuetext', $('v' + i).textContent);
 }
 let timer;
-function choose(t) {
+function choose(t, navigate = true) {
   seed = t;
   a = profile(t);
-  go('studio');
+  if (navigate) {
+    if (location.hash !== '#studio') location.hash = 'studio';
+    else go();
+  }
   $('query').value = '';
-  $('cover').innerHTML = art(t);
+  $('tag').textContent = labels[t[3]];
   $('song').textContent = t[1];
   $('artist').textContent = t[2].replaceAll(';', ', ');
   $('spotify').href = 'https://open.spotify.com/track/' + encodeURIComponent(t[0]);
@@ -212,7 +185,7 @@ function choose(t) {
     const el = document.createElement('label'),
       step = [0, 3, 5, 12].includes(i) ? 1 : 0.000001;
     el.innerHTML =
-      fields[i] +
+      (i === 11 ? 'Tempo' : fields[i]) +
       '<span id="v' +
       i +
       '"></span><input type="range" min="' +
@@ -226,7 +199,8 @@ function choose(t) {
       '" id="s' +
       i +
       '">';
-    $(j < 6 ? 'sliders' : 'extra').append(el);
+    el.querySelector('input').setAttribute('aria-label', fields[i]);
+    $(j < 5 ? 'sliders' : 'extra').append(el);
     show(i);
     $('s' + i).oninput = (e) => {
       a[i] = +e.target.value;
@@ -287,7 +261,7 @@ function render() {
         ([i, v]) =>
           '<div class="score"><span>' +
           (v > 0 ? '+' : '') +
-          v.toFixed(2) +
+          v.toFixed(2).replace('.', ',') +
           '</span>' +
           fields[i] +
           '</div>',
@@ -295,38 +269,166 @@ function render() {
       .join('') +
     '<p>Ini uji sensitivitas lokal. Selisih tidak menunjukkan hubungan sebab-akibat.</p>';
 }
+
 function updateComparison() {
-  if (!$('compare').open) return;
-  $('comparison').innerHTML =
-    lab.models
-      .map((model, i) => {
-        const score = predict(a, model),
-          hi = Math.max(...score);
-        return (
-          '<button class="compare-row ' +
-          (i === $('model').selectedIndex ? 'active' : '') +
-          '" data-model="' +
-          i +
-          '"><b>' +
-          model.kind +
-          '</b><span>' +
-          labels[score.indexOf(hi)] +
-          '</span><em>' +
-          fmt(hi) +
-          '</em></button>'
-        );
-      })
-      .join('') +
-    '<p class="hint">Pilih satu baris untuk melihat tiga prediksi teratas dan pengaruh fiturnya.</p>';
+  const genres = [];
+  $('comparison').innerHTML = lab.models
+    .map((m, i) => {
+      const p = predict(a, m),
+        hi = Math.max(...p),
+        genre = labels[p.indexOf(hi)];
+      genres.push(genre);
+      return (
+        '<button class="compare-row" data-model="' +
+        i +
+        '" aria-expanded="' +
+        ($('details').open && $('model').selectedIndex === i) +
+        '"><b>' +
+        m.kind +
+        '</b><span>' +
+        genre +
+        '</span><em>' +
+        fmt(hi) +
+        '</em><i><u style="width:' +
+        hi * 100 +
+        '%"></u></i></button>'
+      );
+    })
+    .join('');
+  const same = genres.every((g) => g === genres[0]);
+  $('agreement').innerHTML = same
+    ? '<b>✓</b> Ketiga model memprediksi ' + genres[0]
+    : 'Model memberikan prediksi berbeda';
 }
-$('compare').ontoggle = updateComparison;
 $('comparison').onclick = (e) => {
-  const button = e.target.closest('button[data-model]');
-  if (button) {
-    $('model').selectedIndex = Number(button.dataset.model);
-    render();
-  }
+  const b = e.target.closest('button[data-model]');
+  if (!b) return;
+  $('model').selectedIndex = +b.dataset.model;
+  $('details').open = true;
+  render();
+  $('model').focus({ preventScroll: true });
 };
+$('details').ontoggle = updateComparison;
+let page = 0,
+  visible = tracks;
+$('find').oninput = () => {
+  const query = $('find').value.trim().toLowerCase();
+  visible = query ? tracks.filter((t, i) => titles[i].includes(query)) : tracks;
+  page = 0;
+  drawCatalog();
+};
+$('back').onclick = () => {
+  page--;
+  drawCatalog();
+};
+$('next').onclick = () => {
+  page++;
+  drawCatalog();
+};
+function drawCatalog() {
+  const max = Math.ceil(visible.length / 12);
+  $('total').textContent = visible.length
+    ? nfmt(visible.length) + ' lagu · Pilih lagu untuk membuka Studio.'
+    : 'Lagu tidak ditemukan. Coba judul atau artis lain.';
+  $('page').textContent = max ? nfmt(page + 1) + ' / ' + nfmt(max) : '';
+  $('back').disabled = page <= 0;
+  $('next').disabled = page + 1 >= max;
+  $('collection').innerHTML = visible
+    .slice(page * 12, page * 12 + 12)
+    .map((t) => card(t))
+    .join('');
+}
+let round;
+function sample(items, n) {
+  const pool = items.slice(),
+    list = [];
+  while (list.length < n) list.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return list;
+}
+function startQuiz() {
+  round = { tracks: sample(tracks, 5), index: 0, score: 0 };
+  quizQuestion();
+}
+function quizQuestion() {
+  const { index, score } = round;
+  $('progress').textContent = 'Skor ' + score + ' / 5';
+  if (index === 5) {
+    $('question').innerHTML =
+      '<h1>' +
+      score +
+      ' dari 5 jawaban benar</h1><p>Kamu telah menyelesaikan kuis. Coba lagu lain atau uji fitur audio di Studio.</p><div class="buttons"><button class="primary" id="retry">Main lagi</button><a href="#studio">Masuk Studio</a></div>';
+    $('retry').onclick = startQuiz;
+    return;
+  }
+  const t = round.tracks[index],
+    features = profile(t),
+    answer = labels[t[3]],
+    options = sample(
+      [
+        answer,
+        ...sample(
+          labels.filter((g) => g !== answer),
+          3,
+        ),
+      ],
+      4,
+    );
+  $('question').innerHTML =
+    '<small>SOAL ' +
+    (index + 1) +
+    ' DARI 5</small><h1>' +
+    esc(t[1]) +
+    '</h1><p>' +
+    esc(t[2].replaceAll(';', ', ')) +
+    '</p><div class="clues">' +
+    [2, 7, 10, 11]
+      .map(
+        (i) =>
+          '<span>' +
+          fields[i] +
+          '<b>' +
+          features[i].toFixed(i === 11 ? 1 : 2).replace('.', ',') +
+          '</b></span>',
+      )
+      .join('') +
+    '</div><p>Menurutmu, apa kelompok genre lagu ini di katalog?</p><div class="options">' +
+    options.map((g) => '<button>' + g + '</button>').join('') +
+    '</div><div id="feedback" role="status"></div>';
+  const buttons = document.querySelectorAll('.options button');
+  buttons.forEach(
+    (button, i) =>
+      (button.onclick = () => {
+        const correct = options[i] === answer;
+        if (correct) round.score++;
+        buttons.forEach((b, j) => {
+          b.disabled = true;
+          if (options[j] === answer) b.classList.add('right');
+          else if (i === j) b.classList.add('wrong');
+        });
+        $('progress').textContent = 'Skor ' + round.score + ' / 5';
+        const guesses = lab.models.map((m) => {
+          const scores = predict(features, m);
+          return m.kind + ' · ' + labels[scores.indexOf(Math.max(...scores))];
+        });
+        $('feedback').innerHTML =
+          '<h3>' +
+          (correct ? 'Benar! ' : 'Jawaban katalog · ') +
+          answer +
+          '</h3><p>' +
+          guesses.join('<br>') +
+          '</p><div class="buttons"><button class="primary" id="advance">' +
+          (index === 4 ? 'Lihat hasil' : 'Soal berikutnya') +
+          '</button><button data-track="' +
+          tracks.indexOf(t) +
+          '">Coba di Studio</button></div>';
+        $('advance').onclick = () => {
+          round.index++;
+          quizQuestion();
+          window.scrollTo(0, 0);
+        };
+      }),
+  );
+}
 function table(header, rows) {
   return (
     '<div class="table-scroll"><table><thead><tr>' +
@@ -488,4 +590,5 @@ drawReport();
 $('mapping').innerHTML = labels
   .map((l) => '<p><b>' + l + '</b> · ' + lab.groups[l] + '</p>')
   .join('');
-choose(tracks[1]);
+choose(tracks.find((t) => t[1] === 'Glimpse of Us' && t[2] === 'Joji') || tracks[1], false);
+go();
