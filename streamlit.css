@@ -5,8 +5,11 @@
  background:radial-gradient(ellipse at top,#2c1348,transparent 70vh),#0e081b;color:#fff6ff;
  font:16px/1.45 Manrope,Arial,sans-serif;color-scheme:dark;
 }
-.stApp [data-testid=stHeader]{background:transparent;height:0}
-.stApp [data-testid=stToolbar]{right:4px;top:6px;background:transparent}
+/* Klik di ruang kosong toolbar harus sampai ke menu NadaScope di bawahnya. */
+.stApp [data-testid=stHeader],
+.stApp [data-testid=stToolbar]{background:transparent;pointer-events:none}
+.stApp [data-testid=stToolbar]{right:4px;top:6px}
+.stApp [data-testid=stHeader] :is(button,a[href],[role=button],input,select,summary){pointer-events:auto}
 .stApp [data-testid=stMainBlockContainer]{max-width:unset;padding:0;margin:0 auto}
 .stMainBlockContainer>[data-testid=stVerticalBlock]{gap:0}
 .stApp :is(h1,h2,h3,p,button,input,summary,small,table,label){font-family:Manrope,Arial,sans-serif}
